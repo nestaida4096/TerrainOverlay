@@ -16,8 +16,8 @@ public final class OverlayConfig {
     public double northSouthDistanceMeters = 0.0;
 
     /** Optional geographic bounds. NaN means that latitude correction is disabled. */
-    public double northLatitude = Double.NaN;
-    public double southLatitude = Double.NaN;
+    public Double northLatitude = null;
+    public Double southLatitude = null;
     /** WEB_MERCATOR or EQUIRECTANGULAR. */
     public String projection = "WEB_MERCATOR";
 
@@ -36,8 +36,8 @@ public final class OverlayConfig {
             throw new IllegalArgumentException("'blocksPerPixel' must be in the range (0, 1024].");
         validateDistance(eastWestDistanceMeters, "eastWestDistanceMeters");
         validateDistance(northSouthDistanceMeters, "northSouthDistanceMeters");
-        boolean hasNorth = Double.isFinite(northLatitude);
-        boolean hasSouth = Double.isFinite(southLatitude);
+        boolean hasNorth = northLatitude != null && Double.isFinite(northLatitude);
+        boolean hasSouth = southLatitude != null && Double.isFinite(southLatitude);
         if (hasNorth != hasSouth) throw new IllegalArgumentException("Both northLatitude and southLatitude must be set together.");
         if (hasNorth && (northLatitude > 85.05112878 || southLatitude < -85.05112878
                 || northLatitude <= southLatitude || southLatitude < -85.05112878 || northLatitude > 85.05112878))
