@@ -47,7 +47,7 @@ public final class WaypointEditScreen extends Screen {
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        int left = width / 2 - 110, top = height / 2 - 92;
+        int left = width / 2 - 110, top = height / 2 - 110;
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top, 0xFFFFFF);
         ctx.drawTextWithShadow(textRenderer, "座標: X " + Math.round(x) + " / Y " + Math.round(y) + " / Z " + Math.round(z), left, top + 18, 0xBBBBBB);
         ctx.drawTextWithShadow(textRenderer, "名称", left, top + 34, 0xFFFFFF);
