@@ -27,7 +27,7 @@ public final class OverlayGeoTransform {
 
         double latitude = latitudeAt(c, fy);
         double groundFraction = (c.northLatitude - latitude) / (c.northLatitude - c.southLatitude);
-        double middleLatitude = (c.northLatitude + c.southLatitude) * 0.5;
+        double middleLatitude = latitudeAt(c, 0.5);
         double cosineRatio = Math.cos(Math.toRadians(latitude)) /
                 Math.max(1.0e-9, Math.cos(Math.toRadians(middleLatitude)));
         double x = c.anchorX + fx * widthMeters * cosineRatio;
@@ -38,7 +38,7 @@ public final class OverlayGeoTransform {
     public static double horizontalScaleFactor(OverlayConfig c, double imageYFraction) {
         if (c.northLatitude == null || c.southLatitude == null) return 1.0;
         double latitude = latitudeAt(c, imageYFraction);
-        double middle = (c.northLatitude + c.southLatitude) * 0.5;
+        double middle = latitudeAt(c, 0.5);
         return Math.cos(Math.toRadians(latitude)) /
                 Math.max(1.0e-9, Math.cos(Math.toRadians(middle)));
     }
