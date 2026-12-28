@@ -1,6 +1,7 @@
 package io.github.nestaida4096.terrainoverlay.client;
 
 import io.github.nestaida4096.terrainoverlay.OverlayConfig;
+import io.github.nestaida4096.terrainoverlay.OverlayScaleCalculator;
 import io.github.nestaida4096.terrainoverlay.OverlayService;
 import io.github.nestaida4096.terrainoverlay.TerrainOverlay;
 import net.minecraft.client.gui.DrawContext;
@@ -9,9 +10,12 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
+import java.awt.image.BufferedImage;
+import java.util.Locale;
+
 public final class OverlayConfigScreen extends Screen {
     private final Screen parent;
-    private TextFieldWidget image, x, z, scale, spacing, offset, opacity;
+    private TextFieldWidget image, x, z, scale, distance, spacing, offset, opacity;
     private boolean enabled;
     private String status = "";
 
@@ -23,10 +27,17 @@ public final class OverlayConfigScreen extends Screen {
     @Override protected void init() {
         OverlayConfig c = OverlayService.getConfig();
         enabled = c.enabled;
-        int l = width / 2 - 154, r = width / 2 + 8, y = height / 2 - 92;
+        BufferedImage loadedImage = OverlayService.getImage();
+        String initialDistance = loadedImage == null ? ""
+                : Double.toString(loadedImage.getWidth() * c.blocksPerPixel);
+        int l = width / 2 - 154, r = width / 2 + 8, y = height / 2 - 120;
         image = field(l, y, 300, c.image); y += 30;
         x = field(l, y, 146, Double.toString(c.anchorX));
         z = field(r, y, 146, Double.toString(c.anchorZ)); y += 30;
+        distance = field(l, y, 146, initialDistance);
+        addDrawableChild(distance);
+        addDrawableChild(ButtonWidget.builder(Text.translatable("screen.terrainoverlay.calculate_scale"), b -> calculateScale())
+                .dimensions(r, y, 146, 20).build()); y += 30;
         scale = field(l, y, 146, Double.toString(c.blocksPerPixel));
         spacing = field(r, y, 146, Integer.toString(c.sampleSpacingPixels)); y += 30;
         offset = field(l, y, 146, Double.toString(c.verticalOffset));
@@ -46,6 +57,26 @@ public final class OverlayConfigScreen extends Screen {
         f.setMaxLength(256); f.setText(value); return f;
     }
     private Text enabledText() { return Text.literal("Overlay: " + (enabled ? "Enabled" : "Disabled")); }
+
+    private void calculateScale() {
+        try {
+            OverlayConfig current = OverlayService.getConfig();
+            BufferedImage loaded = OverlayService.getImage();
+            if (loaded == null || current == null) {
+                throw new IllegalStateException("Load a valid image before calculating the scale.");
+            }
+            if (!current.image.equals(image.getText().trim())) {
+                throw new IllegalStateException("Apply/reload the selected image before calculating the scale.");
+            }
+            double meters = Double.parseDouble(distance.getText().trim());
+            double blocksPerPixel = OverlayScaleCalculator.calculateBlocksPerPixel(meters, loaded.getWidth());
+            scale.setText(String.format(Locale.ROOT, "%.8f", blocksPerPixel));
+            status = String.format(Locale.ROOT, "Calculated from %d px: %.8f blocks/pixel.",
+                    loaded.getWidth(), blocksPerPixel);
+        } catch (Exception e) {
+            status = "Scale calculation error: " + e.getMessage();
+        }
+    }
 
     private void save() {
         try {
@@ -69,18 +100,19 @@ public final class OverlayConfigScreen extends Screen {
 
     @Override public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx);
-        int l = width / 2 - 154, r = width / 2 + 8, y = height / 2 - 108;
+        int l = width / 2 - 154, r = width / 2 + 8, y = height / 2 - 136;
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, y - 18, 0xFFFFFF);
         ctx.drawTextWithShadow(textRenderer, "Image filename (images folder)", l, y, 0xAAAAAA);
         ctx.drawTextWithShadow(textRenderer, "Top-left X", l, y + 30, 0xAAAAAA);
         ctx.drawTextWithShadow(textRenderer, "Top-left Z", r, y + 30, 0xAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, "Blocks per pixel", l, y + 60, 0xAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, "Sample spacing (pixels)", r, y + 60, 0xAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, "Surface offset", l, y + 90, 0xAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, "Opacity (0-1)", r, y + 90, 0xAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, Text.translatable("screen.terrainoverlay.horizontal_distance"), l, y + 60, 0xAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, "Blocks per pixel", l, y + 90, 0xAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, "Sample spacing (pixels)", r, y + 90, 0xAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, "Surface offset", l, y + 120, 0xAAAAAA);
+        ctx.drawTextWithShadow(textRenderer, "Opacity (0-1)", r, y + 120, 0xAAAAAA);
         super.render(ctx, mouseX, mouseY, delta);
-        if (!status.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, status, width / 2, height / 2 + 118, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, "Image rows extend toward +Z.", width / 2, height - 16, 0xAAAAAA);
+        if (!status.isEmpty()) ctx.drawCenteredTextWithShadow(textRenderer, status, width / 2, height / 2 + 96, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "Image rows extend toward +Z.", width / 2, height - 12, 0xAAAAAA);
     }
     @Override public void close() { if (client != null) client.setScreen(parent); }
 }
