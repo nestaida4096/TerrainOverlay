@@ -27,7 +27,14 @@ public final class TerrainOverlayMapScreen extends Screen {
         double scale=fitScale*zoom,dw=image.getWidth()*scale,dh=image.getHeight()*scale;
         double ox=width/2.0+panX-dw/2.0,oy=(TOP+bottom)/2.0+panY-dh/2.0;
         ctx.enableScissor(0,TOP,width,bottom);
-        ctx.drawTexture(texture,(int)Math.round(ox),(int)Math.round(oy),Math.max(1,(int)Math.round(dw)),Math.max(1,(int)Math.round(dh)),0,0,image.getWidth(),image.getHeight(),image.getWidth(),image.getHeight());
+        int stripRows=4;
+        for(int py=0;py<image.getHeight();py+=stripRows){
+            int py2=Math.min(py+stripRows,image.getHeight());
+            double rowFactor=OverlayGeoTransform.horizontalScaleFactor(cfg,(py+py2)*0.5/image.getHeight());
+            int rowWidth=Math.max(1,(int)Math.round(dw*rowFactor));
+            ctx.drawTexture(texture,(int)Math.round(ox),(int)Math.round(oy+py*scale),rowWidth,
+                    Math.max(1,(int)Math.round((py2-py)*scale)),0,py,image.getWidth(),py2-py,image.getWidth(),image.getHeight());
+        }
         if(client!=null&&client.player!=null){
             double[] pixel=OverlayGeoTransform.toPixel(cfg,image.getWidth(),image.getHeight(),client.player.getX(),client.player.getZ());
             double mx=ox+pixel[0]*scale,my=oy+pixel[1]*scale;
