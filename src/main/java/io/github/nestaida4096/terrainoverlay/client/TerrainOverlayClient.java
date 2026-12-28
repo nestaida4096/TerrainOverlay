@@ -13,53 +13,33 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class TerrainOverlayClient implements ClientModInitializer {
-    private static KeyBinding openConfigKey;
-    private static KeyBinding toggleHudKey;
-
+    private static KeyBinding openConfigKey,toggleHudKey,openMapKey,zoomInKey,zoomOutKey;
     @Override public void onInitializeClient() {
-        TerrainOverlayRenderer.register();
-        TerrainOverlayHud.register();
-
-        openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.terrainoverlay.open_config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O,
-                "category.terrainoverlay"));
-        toggleHudKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.terrainoverlay.toggle_hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H,
-                "category.terrainoverlay"));
-
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openConfigKey.wasPressed()) client.setScreen(new OverlayConfigScreen(client.currentScreen));
-            while (toggleHudKey.wasPressed()) {
-                TerrainOverlayHud.toggle();
-                if (client.player != null) {
-                    client.player.sendMessage(Text.literal("TerrainOverlay minimap: "
-                            + (TerrainOverlayHud.isVisible() ? "ON" : "OFF")), true);
-                }
-            }
+        TerrainOverlayRenderer.register(); TerrainOverlayHud.register();
+        openConfigKey=bind("key.terrainoverlay.open_config",GLFW.GLFW_KEY_O);
+        toggleHudKey=bind("key.terrainoverlay.toggle_hud",GLFW.GLFW_KEY_H);
+        openMapKey=bind("key.terrainoverlay.open_map",GLFW.GLFW_KEY_M);
+        zoomInKey=bind("key.terrainoverlay.minimap_zoom_in",GLFW.GLFW_KEY_RIGHT_BRACKET);
+        zoomOutKey=bind("key.terrainoverlay.minimap_zoom_out",GLFW.GLFW_KEY_LEFT_BRACKET);
+        ClientTickEvents.END_CLIENT_TICK.register(client->{
+            while(openConfigKey.wasPressed())client.setScreen(new OverlayConfigScreen(client.currentScreen));
+            while(toggleHudKey.wasPressed()){TerrainOverlayHud.toggle();if(client.player!=null)
+                client.player.sendMessage(Text.literal("TerrainOverlay minimap: "+(TerrainOverlayHud.isVisible()?"ON":"OFF")),true);}
+            while(openMapKey.wasPressed())client.setScreen(new TerrainOverlayMapScreen(client.currentScreen));
+            while(zoomInKey.wasPressed())TerrainOverlayHud.zoomIn();
+            while(zoomOutKey.wasPressed())TerrainOverlayHud.zoomOut();
         });
-
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher,registryAccess)->
             dispatcher.register(ClientCommandManager.literal("terrainoverlay")
-                .then(ClientCommandManager.literal("config").executes(context -> {
-                    var mc = context.getSource().getClient();
-                    mc.setScreen(new OverlayConfigScreen(mc.currentScreen));
-                    return 1;
-                }))
-                .then(ClientCommandManager.literal("reload").executes(context -> {
-                    try {
-                        OverlayService.reload();
-                        context.getSource().sendFeedback(Text.literal("TerrainOverlay configuration reloaded."));
-                    } catch (Exception e) {
-                        TerrainOverlay.LOGGER.error("Overlay reload failed.", e);
-                        context.getSource().sendError(Text.literal("TerrainOverlay reload failed: " + e.getMessage()));
-                    }
-                    return 1;
-                }))
-                .then(ClientCommandManager.literal("hud").executes(context -> {
-                    TerrainOverlayHud.toggle();
-                    context.getSource().sendFeedback(Text.literal("TerrainOverlay minimap: "
-                            + (TerrainOverlayHud.isVisible() ? "ON" : "OFF")));
-                    return 1;
-                }))));
+                .then(ClientCommandManager.literal("config").executes(c->{var mc=c.getSource().getClient();mc.setScreen(new OverlayConfigScreen(mc.currentScreen));return 1;}))
+                .then(ClientCommandManager.literal("map").executes(c->{var mc=c.getSource().getClient();mc.setScreen(new TerrainOverlayMapScreen(mc.currentScreen));return 1;}))
+                .then(ClientCommandManager.literal("reload").executes(c->{try{OverlayService.reload();c.getSource().sendFeedback(Text.literal("TerrainOverlay configuration reloaded."));}
+                    catch(Exception e){TerrainOverlay.LOGGER.error("Overlay reload failed.",e);c.getSource().sendError(Text.literal("TerrainOverlay reload failed: "+e.getMessage()));}return 1;}))
+                .then(ClientCommandManager.literal("hud").executes(c->{TerrainOverlayHud.toggle();c.getSource().sendFeedback(Text.literal("TerrainOverlay minimap: "+(TerrainOverlayHud.isVisible()?"ON":"OFF")));return 1;}))
+                .then(ClientCommandManager.literal("zoom_in").executes(c->{TerrainOverlayHud.zoomIn();return 1;}))
+                .then(ClientCommandManager.literal("zoom_out").executes(c->{TerrainOverlayHud.zoomOut();return 1;}))));
+    }
+    private static KeyBinding bind(String translationKey,int key) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey,InputUtil.Type.KEYSYM,key,"category.terrainoverlay"));
     }
 }
