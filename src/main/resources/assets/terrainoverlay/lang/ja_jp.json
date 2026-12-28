@@ -10,5 +10,6 @@
   "screen.terrainoverlay.zoom": "縮尺: %s",
   "screen.terrainoverlay.map_controls": "左ドラッグ: 移動   マウスホイール: 拡大・縮小   Esc: 閉じる",
   "screen.terrainoverlay.horizontal_distance": "画像の横方向距離 (m)",
-  "screen.terrainoverlay.calculate_scale": "縮尺を計算"
+  "screen.terrainoverlay.calculate_scale": "縮尺を計算",
+  "screen.terrainoverlay.geo_settings": "地理座標設定"
 }
