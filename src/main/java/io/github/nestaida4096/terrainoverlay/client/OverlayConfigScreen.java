@@ -68,7 +68,11 @@ public final class OverlayConfigScreen extends Screen {
         addDrawableChild(opacity);
 
         projectionButton = ButtonWidget.builder(projectionText(), b -> {
-            projectionValue = "WEB_MERCATOR".equals(projectionValue) ? "EQUIRECTANGULAR" : "WEB_MERCATOR";
+            projectionValue = switch (projectionValue) {
+                case "WEB_MERCATOR" -> "EQUIRECTANGULAR";
+                case "EQUIRECTANGULAR" -> "ARNIS_LOCAL";
+                default -> "WEB_MERCATOR";
+            };
             b.setMessage(projectionText());
         }).dimensions(left, top + row * 4 + 14, 146, FIELD_HEIGHT).build();
         addDrawableChild(projectionButton);
