@@ -27,4 +27,16 @@ class OverlayConfigTest {
         OverlayConfig c = new OverlayConfig(); c.opacity = 1.1F;
         assertThrows(IllegalArgumentException.class, c::validate);
     }
+    @Test void calculatesScaleFromDistanceAndImageWidth() {
+        assertEquals(36867.0 / 4724.0,
+                OverlayScaleCalculator.calculateBlocksPerPixel(36867.0, 4724), 1.0e-12);
+    }
+    @Test void rejectsInvalidScaleCalculatorInputs() {
+        assertThrows(IllegalArgumentException.class,
+                () -> OverlayScaleCalculator.calculateBlocksPerPixel(0, 4724));
+        assertThrows(IllegalArgumentException.class,
+                () -> OverlayScaleCalculator.calculateBlocksPerPixel(36867, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> OverlayScaleCalculator.calculateBlocksPerPixel(2_000_000, 1));
+    }
 }
