@@ -4,7 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.world.World;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,34 +40,38 @@ public final class WaypointStore {
         }
     }
 
-    public static synchronized List<Waypoint> all() {
-        loadIfNeeded();
-        return List.copyOf(waypoints);
-    }
+    public static synchronized List<Waypoint> all() { loadIfNeeded(); return List.copyOf(waypoints); }
 
     public static synchronized Waypoint add(String name, double x, double y, double z, Integer color) throws IOException {
         loadIfNeeded();
         String clean = name == null ? "" : name.trim();
         if (clean.isEmpty() || clean.length() > 48) throw new IllegalArgumentException("Name must contain 1-48 characters.");
         if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) throw new IllegalArgumentException("Coordinates must be finite.");
-        int rgb = color == null ? RANDOM.nextInt(0x1000000) : color & 0xFFFFFF;
-        Waypoint point = new Waypoint(clean, x, y, z, rgb);
-        waypoints.add(point);
-        save();
-        return point;
+        Waypoint point = new Waypoint(clean, x, y, z, color == null ? RANDOM.nextInt(0x1000000) : color);
+        waypoints.add(point); save(); return point;
     }
 
-    public static synchronized void remove(Waypoint point) throws IOException {
-        loadIfNeeded();
-        waypoints.remove(point);
-        save();
-    }
+    public static synchronized void remove(Waypoint point) throws IOException { loadIfNeeded(); waypoints.remove(point); save(); }
 
-    public static synchronized void teleport(Waypoint point) {
+    public static void teleport(Waypoint point) { teleportTo(point.x, point.y, point.z); }
+
+    public static void teleportTo(double x, double y, double z) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.getNetworkHandler() == null) return;
-        // Teleport is executed by the active world/server; multiplayer servers retain authority.
-        client.getNetworkHandler().sendChatCommand(String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f", point.x, point.y, point.z));
+        if (client.player == null || client.world == null || client.getNetworkHandler() == null) return;
+        MinecraftServer server = client.getServer();
+        if (server != null) {
+            var playerId = client.player.getUuid();
+            var dimension = client.world.getRegistryKey();
+            server.execute(() -> {
+                ServerPlayerEntity serverPlayer = server.getPlayerManager().getPlayer(playerId);
+                ServerWorld targetWorld = server.getWorld(dimension);
+                if (serverPlayer != null && targetWorld != null)
+                    serverPlayer.teleport(targetWorld, x, y, z, serverPlayer.getYaw(), serverPlayer.getPitch());
+            });
+        } else {
+            // Multiplayer teleport remains subject to the server's command permission and policy.
+            client.getNetworkHandler().sendChatCommand(String.format(Locale.ROOT, "tp @s %.3f %.3f %.3f", x, y, z));
+        }
     }
 
     public static synchronized Waypoint nearest(double x, double z) {
@@ -74,8 +82,7 @@ public final class WaypointStore {
     private static void loadIfNeeded() {
         String key = worldKey();
         if (key.equals(loadedKey)) return;
-        loadedKey = key;
-        waypoints = new ArrayList<>();
+        loadedKey = key; waypoints = new ArrayList<>();
         try {
             Files.createDirectories(ROOT);
             Path file = ROOT.resolve(fileName(key));
@@ -85,9 +92,7 @@ public final class WaypointStore {
                     if (p != null && p.name != null && Double.isFinite(p.x) && Double.isFinite(p.y)
                             && Double.isFinite(p.z) && p.color >= 0 && p.color <= 0xFFFFFF) waypoints.add(p);
             }
-        } catch (Exception e) {
-            TerrainOverlay.LOGGER.error("Could not load world waypoints.", e);
-        }
+        } catch (Exception e) { TerrainOverlay.LOGGER.error("Could not load world waypoints.", e); }
     }
 
     private static void save() throws IOException {
@@ -111,8 +116,6 @@ public final class WaypointStore {
             StringBuilder out = new StringBuilder();
             for (int i = 0; i < 16; i++) out.append(String.format(Locale.ROOT, "%02x", digest[i]));
             return out + ".json";
-        } catch (Exception e) {
-            return Integer.toHexString(key.hashCode()) + ".json";
-        }
+        } catch (Exception e) { return Integer.toHexString(key.hashCode()) + ".json"; }
     }
 }
