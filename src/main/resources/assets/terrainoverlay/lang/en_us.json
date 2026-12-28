@@ -1,4 +1,5 @@
 {
   "key.terrainoverlay.open_config": "Open TerrainOverlay settings",
+  "key.terrainoverlay.toggle_hud": "Toggle TerrainOverlay minimap",
   "category.terrainoverlay": "TerrainOverlay"
 }
