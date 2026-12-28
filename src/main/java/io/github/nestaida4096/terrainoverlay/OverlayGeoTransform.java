@@ -34,6 +34,14 @@ public final class OverlayGeoTransform {
         return new WorldPoint(x, z);
     }
 
+    public static double horizontalScaleFactor(OverlayConfig c, double imageYFraction) {
+        if (c.northLatitude == null || c.southLatitude == null) return 1.0;
+        double latitude = latitudeAt(c, imageYFraction);
+        double middle = (c.northLatitude + c.southLatitude) * 0.5;
+        return Math.cos(Math.toRadians(latitude)) /
+                Math.max(1.0e-9, Math.cos(Math.toRadians(middle)));
+    }
+
     /** Convert a world X/Z coordinate back to image pixel coordinates. */
     public static double[] toPixel(OverlayConfig c, int imageWidth, int imageHeight, double worldX, double worldZ) {
         double widthMeters = c.eastWestDistanceMeters > 0.0 ? c.eastWestDistanceMeters : imageWidth * c.blocksPerPixel;
