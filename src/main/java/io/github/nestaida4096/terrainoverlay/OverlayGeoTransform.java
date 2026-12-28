@@ -3,10 +3,9 @@ package io.github.nestaida4096.terrainoverlay;
 /**
  * Shared image-pixel to Minecraft-world transform.
  *
- * Distances are ground distances in meters (one Minecraft block = one meter).
- * When geographic bounds are configured, each image row receives its own
- * east-west ground scale based on latitude. The vertical pixel fraction is
- * derived from the selected map projection.
+ * ARNIS_LOCAL reproduces Arnis' local projection: longitude and latitude are
+ * linearly interpolated over the generated world's rectangular block bounds.
+ * In particular, it does not apply an additional cosine(latitude) correction.
  */
 public final class OverlayGeoTransform {
     private static final double MAX_MERCATOR_LAT = 85.05112878;
@@ -22,21 +21,23 @@ public final class OverlayGeoTransform {
                 ? c.northSouthDistanceMeters : imageHeight * c.blocksPerPixel;
         double fx = px / imageWidth;
         double fy = py / imageHeight;
-        boolean geographic = c.northLatitude != null && c.southLatitude != null && Double.isFinite(c.northLatitude) && Double.isFinite(c.southLatitude);
+        boolean geographic = hasGeographicBounds(c);
         if (!geographic) return new WorldPoint(c.anchorX + fx * widthMeters, c.anchorZ + fy * heightMeters);
 
         double latitude = latitudeAt(c, fy);
         double groundFraction = (c.northLatitude - latitude) / (c.northLatitude - c.southLatitude);
-        double middleLatitude = latitudeAt(c, 0.5);
-        double cosineRatio = Math.cos(Math.toRadians(latitude)) /
-                Math.max(1.0e-9, Math.cos(Math.toRadians(middleLatitude)));
-        double x = c.anchorX + fx * widthMeters * cosineRatio;
+        double x = c.anchorX + fx * widthMeters * horizontalScaleFactor(c, fy);
         double z = c.anchorZ + groundFraction * heightMeters;
         return new WorldPoint(x, z);
     }
 
+    private static boolean hasGeographicBounds(OverlayConfig c) {
+        return c.northLatitude != null && c.southLatitude != null
+                && Double.isFinite(c.northLatitude) && Double.isFinite(c.southLatitude);
+    }
+
     public static double horizontalScaleFactor(OverlayConfig c, double imageYFraction) {
-        if (c.northLatitude == null || c.southLatitude == null) return 1.0;
+        if (!hasGeographicBounds(c) || "ARNIS_LOCAL".equals(c.projection)) return 1.0;
         double latitude = latitudeAt(c, imageYFraction);
         double middle = latitudeAt(c, 0.5);
         return Math.cos(Math.toRadians(latitude)) /
@@ -55,7 +56,7 @@ public final class OverlayGeoTransform {
         double heightMeters = c.northSouthDistanceMeters > 0.0 ? c.northSouthDistanceMeters : imageHeight * c.blocksPerPixel;
         double groundFraction = (worldZ - c.anchorZ) / heightMeters;
         double fy = groundFraction;
-        if (c.northLatitude != null && c.southLatitude != null) {
+        if (hasGeographicBounds(c)) {
             double latitude = c.northLatitude + (c.southLatitude - c.northLatitude) * groundFraction;
             fy = imageYFractionForLatitude(c, latitude);
         }
@@ -65,7 +66,7 @@ public final class OverlayGeoTransform {
 
     public static double latitudeAt(OverlayConfig c, double imageYFraction) {
         double north = Math.toRadians(c.northLatitude), south = Math.toRadians(c.southLatitude);
-        if ("EQUIRECTANGULAR".equals(c.projection))
+        if ("EQUIRECTANGULAR".equals(c.projection) || "ARNIS_LOCAL".equals(c.projection))
             return Math.toDegrees(north + (south - north) * imageYFraction);
         double northingNorth = mercatorY(north), northingSouth = mercatorY(south);
         double y = northingNorth + (northingSouth - northingNorth) * imageYFraction;
@@ -73,7 +74,7 @@ public final class OverlayGeoTransform {
     }
 
     private static double imageYFractionForLatitude(OverlayConfig c, double latitudeDegrees) {
-        if ("EQUIRECTANGULAR".equals(c.projection))
+        if ("EQUIRECTANGULAR".equals(c.projection) || "ARNIS_LOCAL".equals(c.projection))
             return (c.northLatitude - latitudeDegrees) / (c.northLatitude - c.southLatitude);
         double north = mercatorY(Math.toRadians(c.northLatitude));
         double south = mercatorY(Math.toRadians(c.southLatitude));
