@@ -51,7 +51,22 @@ public final class WaypointStore {
         waypoints.add(point); save(); return point;
     }
 
-    public static synchronized void remove(Waypoint point) throws IOException { loadIfNeeded(); waypoints.remove(point); save(); }
+    public static synchronized void update(Waypoint target, String name, double x, double y, double z, Integer color) throws IOException {
+        loadIfNeeded();
+        String clean = name == null ? "" : name.trim();
+        if (clean.isEmpty() || clean.length() > 48) throw new IllegalArgumentException("Name must contain 1-48 characters.");
+        if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) throw new IllegalArgumentException("Coordinates must be finite.");
+        int index = waypoints.indexOf(target);
+        if (index < 0) throw new IllegalStateException("Waypoint no longer exists in this world.");
+        waypoints.set(index, new Waypoint(clean, x, y, z, color == null ? target.color : color));
+        save();
+    }
+
+    public static synchronized void remove(Waypoint point) throws IOException {
+        loadIfNeeded();
+        if (!waypoints.remove(point)) throw new IllegalStateException("Waypoint no longer exists in this world.");
+        save();
+    }
 
     public static void teleport(Waypoint point) { teleportTo(point.x, point.y, point.z); }
 
