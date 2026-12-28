@@ -12,6 +12,9 @@ TerrainOverlay is a client-side Fabric mod for Minecraft **1.20.1**. It displays
 - Minimap zoom: **]** to zoom in and **[** to zoom out; zoom range is 0.25x–8x.
 - Full-screen north-up world map: press **M** or run `/terrainoverlay map`.
 - World map supports mouse-wheel zoom and left-button drag panning, and displays the player's X/Z position and a metric scale bar.
+- Right-clicking the full-screen map opens waypoint registration and teleport actions.
+- Waypoints are stored separately per world and dimension, with a name and RGB color (random RGB when omitted). The HUD displays a persistent direction and distance indicator for the nearest waypoint, including when it is outside render distance.
+- The map fits the independent east-west and north-south world extents instead of forcing the source image's pixel aspect ratio; strip rendering overlaps adjacent rows to prevent zoom-dependent seams.
 - Press **H** or run `/terrainoverlay hud` to toggle the minimap; **O** or `/terrainoverlay config` opens settings.
 - `/terrainoverlay reload` reloads the JSON and image.
 
@@ -48,6 +51,7 @@ The automatic scale calculator divides a supplied real-world distance by the loa
 ## GUI settings
 
 - Image filename
+- Per-world waypoints: name, RGB color, map registration and teleport
 - Top-left world X and Z
 - East-west and north-south image distances
 - North and south latitude
