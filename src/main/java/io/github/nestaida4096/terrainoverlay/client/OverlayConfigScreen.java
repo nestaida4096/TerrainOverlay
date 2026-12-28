@@ -25,8 +25,8 @@ public final class OverlayConfigScreen extends Screen {
         image=field(l,y,300,c.image);y+=27;
         x=field(l,y,146,Double.toString(c.anchorX));z=field(r,y,146,Double.toString(c.anchorZ));y+=27;
         eastWest=field(l,y,146,Double.toString(c.eastWestDistanceMeters));northSouth=field(r,y,146,Double.toString(c.northSouthDistanceMeters));y+=27;
-        northLat=field(l,y,146,Double.isFinite(c.northLatitude)?Double.toString(c.northLatitude):"");
-        southLat=field(r,y,146,Double.isFinite(c.southLatitude)?Double.toString(c.southLatitude):"");y+=27;
+        northLat=field(l,y,146,c.northLatitude != null?Double.toString(c.northLatitude):"");
+        southLat=field(r,y,146,c.southLatitude != null?Double.toString(c.southLatitude):"");y+=27;
         projection=field(l,y,146,c.projection);spacing=field(r,y,146,Integer.toString(c.sampleSpacingPixels));y+=27;
         scale=field(l,y,146,Double.toString(c.blocksPerPixel));
         distance=field(r,y,146,loaded==null?"":Double.toString(loaded.getWidth()*c.blocksPerPixel));y+=27;
@@ -65,7 +65,7 @@ public final class OverlayConfigScreen extends Screen {
         }catch(Exception e){status="Error: "+e.getMessage();TerrainOverlay.LOGGER.error("Could not save overlay settings.",e);}
     }
     private static double parseOptionalDistance(String value){return value.trim().isEmpty()?0.0:Double.parseDouble(value.trim());}
-    private static double parseOptionalLatitude(String value){return value.trim().isEmpty()?Double.NaN:Double.parseDouble(value.trim());}
+    private static Double parseOptionalLatitude(String value){return value.trim().isEmpty()?null:Double.parseDouble(value.trim());}
     @Override public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
         renderBackground(ctx);int l=width/2-154,r=width/2+8,y=height/2-206;
         ctx.drawCenteredTextWithShadow(textRenderer,title,width/2,y-17,0xFFFFFF);
