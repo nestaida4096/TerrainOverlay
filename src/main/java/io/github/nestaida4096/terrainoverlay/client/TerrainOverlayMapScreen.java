@@ -86,10 +86,10 @@ public final class TerrainOverlayMapScreen extends Screen {
         if(dragging&&button==0){panX+=x-lastX;panY+=y-lastY;lastX=x;lastY=y;return true;}
         return super.mouseDragged(x,y,button,dx,dy);
     }
-    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical) {
+    @Override public boolean mouseScrolled(double x,double y,double amount) {
         BufferedImage image=OverlayService.getImage();
-        if(image==null||vertical==0)return true;
-        double old=fitScale*zoom,newZoom=clamp(zoom*Math.pow(1.2,vertical),MIN_ZOOM,MAX_ZOOM);
+        if(image==null||amount==0)return true;
+        double old=fitScale*zoom,newZoom=clamp(zoom*Math.pow(1.2,amount),MIN_ZOOM,MAX_ZOOM);
         if(newZoom==zoom)return true;
         double next=fitScale*newZoom,centerY=(TOP+height-BOTTOM)/2.0;
         double oldX=width/2.0+panX-image.getWidth()*old/2.0;
