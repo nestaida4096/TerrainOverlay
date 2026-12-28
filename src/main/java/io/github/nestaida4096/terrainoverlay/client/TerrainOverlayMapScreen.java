@@ -17,7 +17,8 @@ public final class TerrainOverlayMapScreen extends Screen {
     private boolean dragging;
     public TerrainOverlayMapScreen(Screen parent){super(Text.translatable("screen.terrainoverlay.world_map"));this.parent=parent;}
     @Override protected void init(){BufferedImage image=OverlayService.getImage();if(image!=null)
-        fitScale=Math.max(0.000001,Math.min((width-32.0)/image.getWidth(),(height-TOP-BOTTOM-32.0)/image.getHeight()));zoom=clamp(zoom,MIN_ZOOM,MAX_ZOOM);}
+        double projectedWidth=image.getWidth()*OverlayGeoTransform.maxHorizontalScaleFactor(OverlayService.getConfig());
+        fitScale=Math.max(0.000001,Math.min((width-32.0)/projectedWidth,(height-TOP-BOTTOM-32.0)/image.getHeight()));zoom=clamp(zoom,MIN_ZOOM,MAX_ZOOM);}
     @Override public void close(){if(client!=null)client.setScreen(parent);}
     @Override public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
         ctx.fill(0,0,width,height,0xFF171A1E);OverlayConfig cfg=OverlayService.getConfig();
