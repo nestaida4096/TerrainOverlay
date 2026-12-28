@@ -10,5 +10,6 @@
   "screen.terrainoverlay.zoom": "Zoom: %s",
   "screen.terrainoverlay.map_controls": "Left-drag: pan   Mouse wheel: zoom   Esc: close",
   "screen.terrainoverlay.horizontal_distance": "Horizontal image distance (m)",
-  "screen.terrainoverlay.calculate_scale": "Calculate scale"
+  "screen.terrainoverlay.calculate_scale": "Calculate scale",
+  "screen.terrainoverlay.geo_settings": "Geographic settings"
 }
