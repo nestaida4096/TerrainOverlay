@@ -26,11 +26,12 @@ public final class OverlayGeoTransform {
         if (!geographic) return new WorldPoint(c.anchorX + fx * widthMeters, c.anchorZ + fy * heightMeters);
 
         double latitude = latitudeAt(c, fy);
+        double groundFraction = (c.northLatitude - latitude) / (c.northLatitude - c.southLatitude);
         double middleLatitude = (c.northLatitude + c.southLatitude) * 0.5;
         double cosineRatio = Math.cos(Math.toRadians(latitude)) /
                 Math.max(1.0e-9, Math.cos(Math.toRadians(middleLatitude)));
         double x = c.anchorX + fx * widthMeters * cosineRatio;
-        double z = c.anchorZ + fy * heightMeters;
+        double z = c.anchorZ + groundFraction * heightMeters;
         return new WorldPoint(x, z);
     }
 
@@ -46,7 +47,12 @@ public final class OverlayGeoTransform {
     public static double[] toPixel(OverlayConfig c, int imageWidth, int imageHeight, double worldX, double worldZ) {
         double widthMeters = c.eastWestDistanceMeters > 0.0 ? c.eastWestDistanceMeters : imageWidth * c.blocksPerPixel;
         double heightMeters = c.northSouthDistanceMeters > 0.0 ? c.northSouthDistanceMeters : imageHeight * c.blocksPerPixel;
-        double fy = (worldZ - c.anchorZ) / heightMeters;
+        double groundFraction = (worldZ - c.anchorZ) / heightMeters;
+        double fy = groundFraction;
+        if (c.northLatitude != null && c.southLatitude != null) {
+            double latitude = c.northLatitude + (c.southLatitude - c.northLatitude) * groundFraction;
+            fy = imageYFractionForLatitude(c, latitude);
+        }
         double pxScale = horizontalScaleFactor(c, fy);
         return new double[]{(worldX - c.anchorX) / (widthMeters * pxScale) * imageWidth, fy * imageHeight};
     }
@@ -58,6 +64,15 @@ public final class OverlayGeoTransform {
         double northingNorth = mercatorY(north), northingSouth = mercatorY(south);
         double y = northingNorth + (northingSouth - northingNorth) * imageYFraction;
         return Math.toDegrees(2.0 * Math.atan(Math.exp(y / EARTH_RADIUS)) - Math.PI / 2.0);
+    }
+
+    private static double imageYFractionForLatitude(OverlayConfig c, double latitudeDegrees) {
+        if ("EQUIRECTANGULAR".equals(c.projection))
+            return (c.northLatitude - latitudeDegrees) / (c.northLatitude - c.southLatitude);
+        double north = mercatorY(Math.toRadians(c.northLatitude));
+        double south = mercatorY(Math.toRadians(c.southLatitude));
+        double current = mercatorY(Math.toRadians(latitudeDegrees));
+        return (current - north) / (south - north);
     }
 
     private static double mercatorY(double latitudeRadians) {
