@@ -9,14 +9,15 @@ import net.minecraft.client.render.*;
 import net.minecraft.world.Heightmap;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.Objects;
 
-/** Terrain-conforming quad mesh. Height data is refreshed at most once per second. */
+/** Terrain-conforming quad mesh, refreshed periodically and clipped to the nearby world. */
 public final class TerrainOverlayRenderer {
     private static float[] mesh = new float[0];
     private static long lastBuildTick = Long.MIN_VALUE;
     private static Object lastWorld;
     private static int lastImageHash;
-    private static TerrainOverlayRenderer instance;
+    private static int lastConfigHash;
     private TerrainOverlayRenderer() {}
     public static void register() { WorldRenderEvents.AFTER_ENTITIES.register(TerrainOverlayRenderer::render); }
 
@@ -26,9 +27,11 @@ public final class TerrainOverlayRenderer {
         if (!c.enabled || image == null || ctx.world() == null || ctx.matrixStack() == null) return;
         long tick = ctx.world().getTime();
         int imageHash = System.identityHashCode(image);
-        if (lastWorld != ctx.world() || lastImageHash != imageHash || lastBuildTick == Long.MIN_VALUE || tick - lastBuildTick >= 20) {
+        int configHash = Objects.hash(c.anchorX, c.anchorZ, c.blocksPerPixel, c.sampleSpacingPixels, c.verticalOffset);
+        if (lastWorld != ctx.world() || lastImageHash != imageHash || lastConfigHash != configHash
+                || lastBuildTick == Long.MIN_VALUE || tick - lastBuildTick >= 5L) {
             rebuild(ctx, c, image);
-            lastWorld = ctx.world(); lastImageHash = imageHash; lastBuildTick = tick;
+            lastWorld = ctx.world(); lastImageHash = imageHash; lastConfigHash = configHash; lastBuildTick = tick;
         }
         if (mesh.length == 0) return;
         var texture = OverlayService.getTextureId();
@@ -54,14 +57,23 @@ public final class TerrainOverlayRenderer {
     }
 
     private static void rebuild(WorldRenderContext ctx, OverlayConfig c, BufferedImage image) {
+        // Restrict heightmap sampling to a 128-block radius around the camera.
+        double cameraX = ctx.camera().getPos().x, cameraZ = ctx.camera().getPos().z;
+        double radius = 128.0;
+        int minX = Math.max(0, (int)Math.floor((cameraX-radius-c.anchorX)/c.blocksPerPixel));
+        int maxX = Math.min(image.getWidth(), (int)Math.ceil((cameraX+radius-c.anchorX)/c.blocksPerPixel));
+        int minZ = Math.max(0, (int)Math.floor((cameraZ-radius-c.anchorZ)/c.blocksPerPixel));
+        int maxZ = Math.min(image.getHeight(), (int)Math.ceil((cameraZ+radius-c.anchorZ)/c.blocksPerPixel));
         int step = c.sampleSpacingPixels;
-        long quads = (long)((image.getWidth()+step-1)/step) * ((image.getHeight()+step-1)/step);
-        if (quads > 250_000L) { mesh = new float[0]; return; }
+        minX = Math.max(0, (minX / step) * step);
+        minZ = Math.max(0, (minZ / step) * step);
+        long quads = (long)((Math.max(0,maxX-minX)+step-1)/step) * ((Math.max(0,maxZ-minZ)+step-1)/step);
+        if (quads == 0 || quads > 250_000L) { mesh = new float[0]; return; }
         float[] out = new float[(int)(quads * 20L)];
         int p = 0;
-        for (int py=0; py<image.getHeight(); py+=step) {
+        for (int py=minZ; py<maxZ; py+=step) {
             int py2=Math.min(py+step,image.getHeight());
-            for (int px=0; px<image.getWidth(); px+=step) {
+            for (int px=minX; px<maxX; px+=step) {
                 int px2=Math.min(px+step,image.getWidth());
                 p=put(out,p,ctx,c,image,px,py); p=put(out,p,ctx,c,image,px2,py);
                 p=put(out,p,ctx,c,image,px2,py2); p=put(out,p,ctx,c,image,px,py2);
