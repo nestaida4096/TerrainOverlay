@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 public final class TerrainOverlayClient implements ClientModInitializer {
     private static KeyBinding openConfigKey,toggleHudKey,openMapKey,zoomInKey,zoomOutKey;
     @Override public void onInitializeClient() {
-        TerrainOverlayRenderer.register(); TerrainOverlayHud.register();
+        TerrainOverlayRenderer.register(); TerrainOverlayHud.register(); WaypointBeaconRenderer.register();
         openConfigKey=bind("key.terrainoverlay.open_config",GLFW.GLFW_KEY_O);
         toggleHudKey=bind("key.terrainoverlay.toggle_hud",GLFW.GLFW_KEY_H);
         openMapKey=bind("key.terrainoverlay.open_map",GLFW.GLFW_KEY_M);
