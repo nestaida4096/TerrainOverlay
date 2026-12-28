@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "terrainoverlay",
+  "version": "${version}",
+  "name": "TerrainOverlay",
+  "description": "Display georeferenced images as terrain-conforming overlays in Minecraft worlds.",
+  "authors": ["nestaida4096"],
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["io.github.nestaida4096.terrainoverlay.TerrainOverlay"],
+    "client": ["io.github.nestaida4096.terrainoverlay.client.TerrainOverlayClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
