@@ -38,7 +38,8 @@ public final class OverlayConfig {
         validateDistance(northSouthDistanceMeters, "northSouthDistanceMeters");
         boolean hasNorth = northLatitude != null && Double.isFinite(northLatitude);
         boolean hasSouth = southLatitude != null && Double.isFinite(southLatitude);
-        if (hasNorth != hasSouth) throw new IllegalArgumentException("Both northLatitude and southLatitude must be set together.");
+        if ((northLatitude != null || southLatitude != null) && !(hasNorth && hasSouth))
+            throw new IllegalArgumentException("Both northLatitude and southLatitude must be finite numbers when geographic bounds are enabled.");
         if (hasNorth && (northLatitude > 85.05112878 || southLatitude < -85.05112878
                 || northLatitude <= southLatitude || southLatitude < -85.05112878 || northLatitude > 85.05112878))
             throw new IllegalArgumentException("Latitude bounds must satisfy -85.05112878 <= south < north <= 85.05112878.");
