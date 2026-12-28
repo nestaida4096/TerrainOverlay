@@ -47,12 +47,7 @@ public final class OverlayGeoTransform {
         double widthMeters = c.eastWestDistanceMeters > 0.0 ? c.eastWestDistanceMeters : imageWidth * c.blocksPerPixel;
         double heightMeters = c.northSouthDistanceMeters > 0.0 ? c.northSouthDistanceMeters : imageHeight * c.blocksPerPixel;
         double fy = (worldZ - c.anchorZ) / heightMeters;
-        double pxScale = 1.0;
-        if (Double.isFinite(c.northLatitude) && Double.isFinite(c.southLatitude)) {
-            double lat = latitudeAt(c, fy);
-            double mid = (c.northLatitude + c.southLatitude) * 0.5;
-            pxScale = Math.cos(Math.toRadians(lat)) / Math.max(1.0e-9, Math.cos(Math.toRadians(mid)));
-        }
+        double pxScale = horizontalScaleFactor(c, fy);
         return new double[]{(worldX - c.anchorX) / (widthMeters * pxScale) * imageWidth, fy * imageHeight};
     }
 
