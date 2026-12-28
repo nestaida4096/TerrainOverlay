@@ -27,7 +27,14 @@ public final class TerrainOverlayHud {
         double dx=vl+VIEW_SIZE/2.0-p[0]*zoom,dy=vt+VIEW_SIZE/2.0-p[1]*zoom;
         int dw=Math.max(1,(int)Math.round(image.getWidth()*zoom)),dh=Math.max(1,(int)Math.round(image.getHeight()*zoom));
         context.enableScissor(vl,vt,vl+VIEW_SIZE,vt+VIEW_SIZE);
-        context.drawTexture(texture,(int)Math.round(dx),(int)Math.round(dy),dw,dh,0,0,image.getWidth(),image.getHeight(),image.getWidth(),image.getHeight());
+        int stripRows=4;
+        for(int py=0;py<image.getHeight();py+=stripRows){
+            int py2=Math.min(py+stripRows,image.getHeight());
+            double rowFactor=OverlayGeoTransform.horizontalScaleFactor(config,(py+py2)*0.5/image.getHeight());
+            int rowWidth=Math.max(1,(int)Math.round(dw*rowFactor));
+            context.drawTexture(texture,(int)Math.round(dx),(int)Math.round(dy+py*zoom),rowWidth,
+                    Math.max(1,(int)Math.round((py2-py)*zoom)),0,py,image.getWidth(),py2-py,image.getWidth(),image.getHeight());
+        }
         context.disableScissor();int mx=vl+VIEW_SIZE/2,my=vt+VIEW_SIZE/2;
         context.fill(mx-5,my-5,mx+6,my+6,0xFFFFFFFF);context.fill(mx-3,my-3,mx+4,my+4,0xFFFF3030);
         context.drawTextWithShadow(client.textRenderer,"N",left+outer-10,top+4,0xFFFFFFFF);
