@@ -22,7 +22,7 @@ public final class OverlayGeoTransform {
                 ? c.northSouthDistanceMeters : imageHeight * c.blocksPerPixel;
         double fx = px / imageWidth;
         double fy = py / imageHeight;
-        boolean geographic = Double.isFinite(c.northLatitude) && Double.isFinite(c.southLatitude);
+        boolean geographic = c.northLatitude != null && c.southLatitude != null && Double.isFinite(c.northLatitude) && Double.isFinite(c.southLatitude);
         if (!geographic) return new WorldPoint(c.anchorX + fx * widthMeters, c.anchorZ + fy * heightMeters);
 
         double latitude = latitudeAt(c, fy);
