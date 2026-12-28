@@ -39,6 +39,25 @@ class OverlayGeoTransformTest {
         assertTrue(mercator>30.0);
     }
 
+    @Test void arnisLocalUsesLinearLatitudeAndNoCosineWidthCorrection() {
+        OverlayConfig c=new OverlayConfig();
+        c.anchorX=-2447.1518561249213;
+        c.anchorZ=-280.3507715666301;
+        c.eastWestDistanceMeters=34661.08922327276;
+        c.northSouthDistanceMeters=23528.192797322292;
+        c.northLatitude=35.273635;
+        c.southLatitude=35.062039;
+        c.projection="ARNIS_LOCAL";
+        var topRight=OverlayGeoTransform.toWorld(c,8886,6032,8886,0);
+        var bottomLeft=OverlayGeoTransform.toWorld(c,8886,6032,0,6032);
+        assertEquals(32213.937367147835,topRight.x(),1.0e-6);
+        assertEquals(23247.84202575566,bottomLeft.z(),1.0e-6);
+        assertEquals(1.0,OverlayGeoTransform.horizontalScaleFactor(c,0.0),1.0e-12);
+        assertEquals(1.0,OverlayGeoTransform.horizontalScaleFactor(c,1.0),1.0e-12);
+        double[] pixel=OverlayGeoTransform.toPixel(c,8886,6032,topRight.x(),topRight.z());
+        assertEquals(8886.0,pixel[0],1.0e-6);
+        assertEquals(0.0,pixel[1],1.0e-6);
+    }
 
     @Test void geographicTransformRoundTripsWorldCoordinates() {
         OverlayConfig c=new OverlayConfig();c.eastWestDistanceMeters=20_000;c.northSouthDistanceMeters=12_000;
@@ -55,5 +74,11 @@ class OverlayGeoTransformTest {
         assertThrows(IllegalArgumentException.class,c::validate);
         c.northLatitude=40.0;c.southLatitude=35.0;c.projection="UNKNOWN";
         assertThrows(IllegalArgumentException.class,c::validate);
+    }
+
+    @Test void acceptsArnisLocalProjection() {
+        OverlayConfig c=new OverlayConfig();
+        c.projection="ARNIS_LOCAL";
+        assertDoesNotThrow(c::validate);
     }
 }
