@@ -43,6 +43,12 @@ public final class OverlayGeoTransform {
                 Math.max(1.0e-9, Math.cos(Math.toRadians(middle)));
     }
 
+    public static double maxHorizontalScaleFactor(OverlayConfig c) {
+        double max = 1.0;
+        for (int i = 0; i <= 64; i++) max = Math.max(max, horizontalScaleFactor(c, i / 64.0));
+        return max;
+    }
+
     /** Convert a world X/Z coordinate back to image pixel coordinates. */
     public static double[] toPixel(OverlayConfig c, int imageWidth, int imageHeight, double worldX, double worldZ) {
         double widthMeters = c.eastWestDistanceMeters > 0.0 ? c.eastWestDistanceMeters : imageWidth * c.blocksPerPixel;
