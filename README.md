@@ -14,41 +14,47 @@ TerrainOverlay is a client-side Fabric mod for Minecraft **1.20.1**. It displays
 - World map supports mouse-wheel zoom and left-button drag panning, and displays the player's X/Z position and a metric scale bar.
 - Press **H** or run `/terrainoverlay hud` to toggle the minimap; **O** or `/terrainoverlay config` opens settings.
 - `/terrainoverlay reload` reloads the JSON and image.
-- Settings include an automatic scale calculator: enter the real-world horizontal distance covered by the entire image in meters and click **Calculate scale**. The calculator divides that distance by the loaded image width in pixels and fills `blocksPerPixel`.
-
-## Scale calculation example
-
-For an image width of 4,724 pixels covering 36.867 km (36,867 m):
-
-```
-blocksPerPixel = 36867 / 4724
-               = 7.804191363...
-```
-
-Enter `36867` in **Horizontal image distance (m)** and click **Calculate scale**. The field is populated with `7.80419136`.
 
 ## Geographic calibration
 
 The settings screen supports independent full-image ground distances:
-- **East-west distance**: ground distance across the image width, measured at the midpoint latitude when geographic bounds are set.
-- **North-south distance**: ground distance across the image height.
-- **North / south latitude**: optional geographic bounds. Set both values to activate latitude-dependent east-west correction.
-- **Projection**: `WEB_MERCATOR` or `EQUIRECTANGULAR`. Web Mercator interpolates image rows in projected Mercator space; equirectangular interpolates latitude linearly.
+- **East-west distance**: distance represented by the complete image width.
+- **North-south distance**: distance represented by the complete image height.
+- **North / south latitude**: optional geographic bounds.
+- **Projection**:
+  - `WEB_MERCATOR`: image rows are interpolated in Web Mercator projected space.
+  - `EQUIRECTANGULAR`: image rows are interpolated linearly in latitude, with cosine-latitude horizontal ground correction.
+  - `ARNIS_LOCAL`: matches Arnis' Local projection. Longitude and latitude are linearly interpolated over the Arnis world bounds; no extra cosine-latitude correction is applied.
 
-With latitude bounds enabled, each image row uses its own east-west ground scale proportional to `cos(latitude)`, normalized at the midpoint latitude. This models the convergence of meridians and corrects the narrower east-west ground distance toward higher latitudes. The selected projection is shared by the terrain mesh, full-screen map marker and minimap marker through `OverlayGeoTransform`.
+### Aligning an image with an Arnis world
 
-If either explicit distance is zero, that axis falls back to the legacy `blocksPerPixel` scale. Leaving both latitude fields empty disables geographic correction.
+Arnis writes `metadata.json` containing `minMcX`, `maxMcX`, `minMcZ`, `maxMcZ`, `minGeoLat`, `maxGeoLat`, `minGeoLon`, `maxGeoLon`, `projection`, and `scale`.
+
+For `projection: "local"`, map a geographic coordinate to Arnis block coordinates with linear interpolation:
+
+```
+worldX = (longitude - minGeoLon) / (maxGeoLon - minGeoLon) * maxMcX
+worldZ = (maxGeoLat - latitude) / (maxGeoLat - minGeoLat) * maxMcZ
+```
+
+The image's geographic bounds must also be known. Convert its north-west corner with these equations to obtain `anchorX` and `anchorZ`; convert its east and south edges to obtain the image's world width and height. This is necessary because the image extent need not match the Arnis world extent. Set the projection to `ARNIS_LOCAL`.
+
+The transform is shared by the terrain mesh, full-screen map marker, and minimap marker.
+
+## Scale calculation
+
+The automatic scale calculator divides a supplied real-world distance by the loaded image width. This legacy calculator is not a substitute for georeferencing when aligning an image to an Arnis world.
 
 ## GUI settings
 
 - Image filename
 - Top-left world X and Z
-- Horizontal image distance (meters) and automatic blocks-per-pixel calculation
-- Blocks per pixel (same horizontal scale for both image axes)
+- East-west and north-south image distances
+- North and south latitude
+- Projection mode
+- Blocks per pixel (fallback when explicit distances are unset)
 - Mesh sample spacing in source-image pixels
 - Vertical offset, opacity and enabled state
-
-The calculator assumes one Minecraft block represents one meter. It requires the configured image to be loaded; if the image filename has been changed but not applied/reloaded, reload it before calculating. Smaller sample spacing follows terrain more closely but creates more vertices.
 
 ## Files
 
@@ -60,8 +66,6 @@ config/terrainoverlay/
 └── images/
     └── overlay.png
 ```
-
-The image's top-left pixel is anchored at `(anchorX, anchorZ)`; image rows extend toward positive Z. One pixel covers `blocksPerPixel` blocks in X and Z. The map views use this mapping and do not depend on terrain height or the player's Y coordinate.
 
 ## Build
 
