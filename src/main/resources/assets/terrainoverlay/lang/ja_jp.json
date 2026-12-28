@@ -1,0 +1,14 @@
+{
+  "key.terrainoverlay.open_config": "TerrainOverlay設定画面を開く",
+  "key.terrainoverlay.toggle_hud": "TerrainOverlayミニマップの表示切替",
+  "key.terrainoverlay.open_map": "TerrainOverlayワールドマップを開く",
+  "key.terrainoverlay.minimap_zoom_in": "ミニマップを拡大",
+  "key.terrainoverlay.minimap_zoom_out": "ミニマップを縮小",
+  "category.terrainoverlay": "TerrainOverlay",
+  "screen.terrainoverlay.world_map": "ワールドマップ",
+  "screen.terrainoverlay.no_image": "地図画像が読み込まれていません。設定画面で画像を指定してください。",
+  "screen.terrainoverlay.zoom": "縮尺: %s",
+  "screen.terrainoverlay.map_controls": "左ドラッグ: 移動   マウスホイール: 拡大・縮小   Esc: 閉じる",
+  "screen.terrainoverlay.horizontal_distance": "画像の横方向距離 (m)",
+  "screen.terrainoverlay.calculate_scale": "縮尺を計算"
+}

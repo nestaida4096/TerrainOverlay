@@ -1,0 +1,14 @@
+{
+  "key.terrainoverlay.open_config": "Open TerrainOverlay settings",
+  "key.terrainoverlay.toggle_hud": "Toggle TerrainOverlay minimap",
+  "key.terrainoverlay.open_map": "Open TerrainOverlay world map",
+  "key.terrainoverlay.minimap_zoom_in": "Zoom in minimap",
+  "key.terrainoverlay.minimap_zoom_out": "Zoom out minimap",
+  "category.terrainoverlay": "TerrainOverlay",
+  "screen.terrainoverlay.world_map": "World Map",
+  "screen.terrainoverlay.no_image": "No map image loaded. Add an image and configure it in TerrainOverlay settings.",
+  "screen.terrainoverlay.zoom": "Zoom: %s",
+  "screen.terrainoverlay.map_controls": "Left-drag: pan   Mouse wheel: zoom   Esc: close",
+  "screen.terrainoverlay.horizontal_distance": "Horizontal image distance (m)",
+  "screen.terrainoverlay.calculate_scale": "Calculate scale"
+}
