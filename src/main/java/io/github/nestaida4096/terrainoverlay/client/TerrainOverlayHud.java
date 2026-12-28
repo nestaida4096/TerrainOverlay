@@ -24,7 +24,8 @@ public final class TerrainOverlayHud {
         context.fill(left+1,top+1,left+outer-1,top+outer-1,0xFFB8B8B8);int vl=left+FRAME,vt=top+FRAME;
         context.fill(vl,vt,vl+VIEW_SIZE,vt+VIEW_SIZE,0xFF202020);
         double[] p=OverlayGeoTransform.toPixel(config,image.getWidth(),image.getHeight(),client.player.getX(),client.player.getZ());
-        double dx=vl+VIEW_SIZE/2.0-p[0]*zoom,dy=vt+VIEW_SIZE/2.0-p[1]*zoom;
+        double playerRowScale=OverlayGeoTransform.horizontalScaleFactor(config,p[1]/image.getHeight());
+        double dx=vl+VIEW_SIZE/2.0-p[0]*zoom*playerRowScale,dy=vt+VIEW_SIZE/2.0-p[1]*zoom;
         int dw=Math.max(1,(int)Math.round(image.getWidth()*zoom)),dh=Math.max(1,(int)Math.round(image.getHeight()*zoom));
         context.enableScissor(vl,vt,vl+VIEW_SIZE,vt+VIEW_SIZE);
         int stripRows=4;
