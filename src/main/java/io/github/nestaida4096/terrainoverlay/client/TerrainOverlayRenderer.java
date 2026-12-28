@@ -83,7 +83,7 @@ public final class TerrainOverlayRenderer {
     }
     private static int put(float[] out,int p,WorldRenderContext ctx,OverlayConfig c,BufferedImage image,int px,int py) {
         double x=c.anchorX+px*c.blocksPerPixel, z=c.anchorZ+py*c.blocksPerPixel;
-        int y=ctx.world().getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,(int)Math.floor(x),(int)Math.floor(z));
+        int y=ctx.world().getTopY(Heightmap.Type.WORLD_SURFACE,(int)Math.floor(x),(int)Math.floor(z));
         out[p++]=(float)x; out[p++]=(float)(y+c.verticalOffset); out[p++]=(float)z;
         out[p++]=(float)px/image.getWidth(); out[p++]=(float)py/image.getHeight();
         return p;
