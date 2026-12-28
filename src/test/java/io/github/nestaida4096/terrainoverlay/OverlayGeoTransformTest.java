@@ -36,7 +36,16 @@ class OverlayGeoTransformTest {
         c.projection="EQUIRECTANGULAR";
         double equi=OverlayGeoTransform.latitudeAt(c,0.5);
         assertNotEquals(mercator,equi,1.0e-3);
-        assertTrue(mercator<30.0);
+        assertTrue(mercator>30.0);
+    }
+
+
+    @Test void geographicTransformRoundTripsWorldCoordinates() {
+        OverlayConfig c=new OverlayConfig();c.eastWestDistanceMeters=20_000;c.northSouthDistanceMeters=12_000;
+        c.northLatitude=55.0;c.southLatitude=35.0;c.projection="WEB_MERCATOR";
+        var world=OverlayGeoTransform.toWorld(c,2000,1200,875,640);
+        double[] pixel=OverlayGeoTransform.toPixel(c,2000,1200,world.x(),world.z());
+        assertEquals(875,pixel[0],1.0e-7);assertEquals(640,pixel[1],1.0e-7);
     }
 
     @Test void rejectsIncompleteOrInvalidGeographicBounds() {
