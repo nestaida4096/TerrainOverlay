@@ -141,7 +141,7 @@ public final class TerrainOverlayMapScreen extends Screen {
                     if(y<my+22){
                         client.setScreen(new WaypointEditScreen(this,contextWorldX,contextWorldY,contextWorldZ,()->{}));
                     }else{
-                        client.player.networkHandler.sendChatCommand(String.format(Locale.ROOT,"tp @s %.3f %.3f %.3f",contextWorldX,contextWorldY,contextWorldZ));
+                        WaypointStore.teleportTo(contextWorldX,contextWorldY,contextWorldZ);
                         close();
                     }
                     return true;
