@@ -1,4 +1,5 @@
 {
   "key.terrainoverlay.open_config": "TerrainOverlay設定画面を開く",
+  "key.terrainoverlay.toggle_hud": "TerrainOverlayミニマップの表示切替",
   "category.terrainoverlay": "TerrainOverlay"
 }
