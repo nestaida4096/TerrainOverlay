@@ -27,6 +27,18 @@ blocksPerPixel = 36867 / 4724
 
 Enter `36867` in **Horizontal image distance (m)** and click **Calculate scale**. The field is populated with `7.80419136`.
 
+## Geographic calibration
+
+The settings screen supports independent full-image ground distances:
+- **East-west distance**: ground distance across the image width, measured at the midpoint latitude when geographic bounds are set.
+- **North-south distance**: ground distance across the image height.
+- **North / south latitude**: optional geographic bounds. Set both values to activate latitude-dependent east-west correction.
+- **Projection**: `WEB_MERCATOR` or `EQUIRECTANGULAR`. Web Mercator interpolates image rows in projected Mercator space; equirectangular interpolates latitude linearly.
+
+With latitude bounds enabled, each image row uses its own east-west ground scale proportional to `cos(latitude)`, normalized at the midpoint latitude. This models the convergence of meridians and corrects the narrower east-west ground distance toward higher latitudes. The selected projection is shared by the terrain mesh, full-screen map marker and minimap marker through `OverlayGeoTransform`.
+
+If either explicit distance is zero, that axis falls back to the legacy `blocksPerPixel` scale. Leaving both latitude fields empty disables geographic correction.
+
 ## GUI settings
 
 - Image filename
