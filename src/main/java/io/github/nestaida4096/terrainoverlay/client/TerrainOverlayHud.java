@@ -32,7 +32,7 @@ public final class TerrainOverlayHud {
         if (!visible || client.player == null || client.world == null) return;
 
         OverlayConfig config = OverlayService.getConfig();
-        if (config == null || !config.enabled) return;
+        if (config == null) return;
 
         Identifier texture = OverlayService.getTextureId();
         java.awt.image.BufferedImage image = OverlayService.getImage();
