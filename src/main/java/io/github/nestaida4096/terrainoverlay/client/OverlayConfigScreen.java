@@ -29,7 +29,7 @@ public final class OverlayConfigScreen extends Screen {
         southLat=field(r,y,146,c.southLatitude != null?Double.toString(c.southLatitude):"");y+=27;
         projection=field(l,y,146,c.projection);spacing=field(r,y,146,Integer.toString(c.sampleSpacingPixels));y+=27;
         scale=field(l,y,146,Double.toString(c.blocksPerPixel));
-        distance=field(r,y,146,loaded==null?"":Double.toString(loaded.getWidth()*c.blocksPerPixel));y+=27;
+        distance=field(r,y,146,loaded==null?"":Double.toString(c.eastWestDistanceMeters>0.0?c.eastWestDistanceMeters:loaded.getWidth()*c.blocksPerPixel));y+=27;
         offset=field(l,y,146,Double.toString(c.verticalOffset));opacity=field(r,y,146,Float.toString(c.opacity));y+=30;
         addDrawableChild(image);addDrawableChild(x);addDrawableChild(z);addDrawableChild(eastWest);addDrawableChild(northSouth);
         addDrawableChild(northLat);addDrawableChild(southLat);addDrawableChild(projection);addDrawableChild(spacing);
