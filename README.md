@@ -1,41 +1,44 @@
 # TerrainOverlay
 
-TerrainOverlay is a client-side Fabric mod for Minecraft **1.20.1**. It is intended to display a georeferenced image over the world as a virtual surface that follows terrain elevation.
+TerrainOverlay is a client-side Fabric mod for Minecraft **1.20.1**. It displays a georeferenced image as a virtual surface whose vertices follow the terrain heightmap.
 
-## Current status
+## Current implementation
 
-The initial project foundation is in place:
-- Fabric 1.20.1 client mod bootstrap (Java 17).
-- JSON configuration for the image, world anchor, and horizontal scale.
-- PNG image loading from the mod config directory.
-- Client command to reload configuration and image data.
+- Fabric 1.20.1 / Java 17 client mod.
+- PNG loading from `config/terrainoverlay/images/`.
+- Terrain-following quad mesh with texture coordinates mapped to the source image.
+- Heightmap mesh refresh every five client world ticks; sampling is clipped to a 128-block radius around the camera.
+- In-game settings screen, opened with **O** (default key) or `/terrainoverlay config`.
+- `/terrainoverlay reload` reloads the JSON and image.
+- Settings can be saved and applied directly from the GUI.
 
-Terrain mesh generation, GPU texture upload, and world rendering are the next implementation milestone; they are not included in this foundation commit.
+## GUI settings
 
-## Configuration
+- Image filename
+- Top-left world X and Z
+- Blocks per pixel (same horizontal scale for both image axes)
+- Mesh sample spacing in source-image pixels
+- Vertical offset from the sampled surface
+- Opacity and enabled state
 
-After the first launch, edit `config/terrainoverlay/overlay.json`:
+Smaller sample spacing follows terrain more closely but creates more vertices. Larger spacing reduces mesh work but smooths over small terrain details.
 
-```json
-{
-  "image": "overlay.png",
-  "anchorX": 0.0,
-  "anchorZ": 0.0,
-  "blocksPerPixel": 1.0,
-  "enabled": true
-}
+## Files
+
+After the first launch:
+
+```
+config/terrainoverlay/
+├── overlay.json
+└── images/
+    └── overlay.png
 ```
 
-- `anchorX` / `anchorZ`: world coordinates of the image's top-left corner.
-- `blocksPerPixel`: horizontal world blocks represented by one image pixel. For example, `2.0` means one pixel spans 2 blocks.
-- `image`: PNG filename inside `config/terrainoverlay/images/`.
-- `enabled`: master visibility switch (rendering is not implemented yet).
-
-Place the image at `config/terrainoverlay/images/overlay.png`, then run `/terrainoverlay reload` in-game.
+The image's top-left pixel is anchored at `(anchorX, anchorZ)`; image rows extend toward positive Z. One pixel covers `blocksPerPixel` blocks in X and Z.
 
 ## Build
 
-Requires JDK 17 and a compatible Gradle installation (the wrapper will be added with the build pipeline).
+Requires JDK 17. CI uses Gradle 8.7.
 
 ```sh
 gradle build
