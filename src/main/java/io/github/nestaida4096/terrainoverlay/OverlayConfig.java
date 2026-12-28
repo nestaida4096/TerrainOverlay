@@ -28,7 +28,7 @@ public final class OverlayConfig {
 
     public void validate() {
         if (image == null || image.isBlank()) throw new IllegalArgumentException("'image' must not be empty.");
-        if (image.contains("/") || image.contains("\\\\") || image.equals(".") || image.equals(".."))
+        if (image.contains("/") || image.contains("\\") || image.equals(".") || image.equals(".."))
             throw new IllegalArgumentException("'image' must be a filename inside the images directory.");
         if (!Double.isFinite(anchorX) || !Double.isFinite(anchorZ))
             throw new IllegalArgumentException("Anchor coordinates must be finite numbers.");
