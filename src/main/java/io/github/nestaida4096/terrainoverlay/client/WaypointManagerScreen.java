@@ -24,8 +24,7 @@ public final class WaypointManagerScreen extends Screen {
         int left=width/2-205,top=42;
         for(int i=page*PAGE_SIZE;i<Math.min(points.size(),(page+1)*PAGE_SIZE);i++){
             WaypointStore.Waypoint p=points.get(i);int row=i-page*PAGE_SIZE,y=top+row*34;
-            addDrawableChild(ButtonWidget.builder(Text.literal("§x"+String.format(Locale.ROOT,"%06X",p.color)+ "■  "+p.name+"  ("+Math.round(p.x)+", "+Math.round(p.y)+", "+Math.round(p.z)+")"),b->client.setScreen(new WaypointEditScreen(this,p,()->{}))).dimensions(left,y,270,25).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("編集"),b->client.setScreen(new WaypointEditScreen(this,p,()->{}))).dimensions(left+276,y,55,25).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("編集"),b->client.setScreen(new WaypointEditScreen(this,p,()->rebuild()))).dimensions(left+276,y,55,25).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("削除"),b->client.setScreen(new WaypointDeleteConfirmScreen(this,p,()->{error="";rebuild();}))).dimensions(left+337,y,55,25).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("前へ"),b->{page--;rebuild();}).dimensions(width/2-130,height-38,60,20).build());
@@ -36,7 +35,14 @@ public final class WaypointManagerScreen extends Screen {
     @Override public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
         renderBackground(ctx);ctx.drawCenteredTextWithShadow(textRenderer,title,width/2,16,0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer,"このワールド・ディメンションのウェイポイント: "+WaypointStore.all().size(),width/2,29,0xBBBBBB);
-        if(WaypointStore.all().isEmpty())ctx.drawCenteredTextWithShadow(textRenderer,"登録されていません",width/2,height/2,0xAAAAAA);
+        List<WaypointStore.Waypoint> points=WaypointStore.all();
+        if(points.isEmpty())ctx.drawCenteredTextWithShadow(textRenderer,"登録されていません",width/2,height/2,0xAAAAAA);
+        int left=width/2-205,top=42;
+        for(int i=page*PAGE_SIZE;i<Math.min(points.size(),(page+1)*PAGE_SIZE);i++){
+            WaypointStore.Waypoint p=points.get(i);int y=top+(i-page*PAGE_SIZE)*34;
+            ctx.fill(left,y+4,left+12,y+16,0xFF000000|p.color);
+            ctx.drawTextWithShadow(textRenderer,p.name+"  X "+Math.round(p.x)+"  Y "+Math.round(p.y)+"  Z "+Math.round(p.z),left+18,y+7,0xFFFFFFFF);
+        }
         if(!error.isEmpty())ctx.drawCenteredTextWithShadow(textRenderer,error,width/2,height-55,0xFFFF5555);
         super.render(ctx,mouseX,mouseY,delta);
     }
