@@ -16,9 +16,14 @@ public final class TerrainOverlayMapScreen extends Screen {
     private double fitScale=1.0,zoom=1.0,panX,panY,lastX,lastY;
     private boolean dragging;
     public TerrainOverlayMapScreen(Screen parent){super(Text.translatable("screen.terrainoverlay.world_map"));this.parent=parent;}
-    @Override protected void init(){BufferedImage image=OverlayService.getImage();if(image!=null)
-        double projectedWidth=image.getWidth()*OverlayGeoTransform.maxHorizontalScaleFactor(OverlayService.getConfig());
-        fitScale=Math.max(0.000001,Math.min((width-32.0)/projectedWidth,(height-TOP-BOTTOM-32.0)/image.getHeight()));zoom=clamp(zoom,MIN_ZOOM,MAX_ZOOM);}
+    @Override protected void init(){
+        BufferedImage image=OverlayService.getImage();
+        if(image!=null){
+            double projectedWidth=image.getWidth()*OverlayGeoTransform.maxHorizontalScaleFactor(OverlayService.getConfig());
+            fitScale=Math.max(0.000001,Math.min((width-32.0)/projectedWidth,(height-TOP-BOTTOM-32.0)/image.getHeight()));
+        }
+        zoom=clamp(zoom,MIN_ZOOM,MAX_ZOOM);
+    }
     @Override public void close(){if(client!=null)client.setScreen(parent);}
     @Override public void render(DrawContext ctx,int mouseX,int mouseY,float delta){
         ctx.fill(0,0,width,height,0xFF171A1E);OverlayConfig cfg=OverlayService.getConfig();
@@ -38,7 +43,8 @@ public final class TerrainOverlayMapScreen extends Screen {
         }
         if(client!=null&&client.player!=null){
             double[] pixel=OverlayGeoTransform.toPixel(cfg,image.getWidth(),image.getHeight(),client.player.getX(),client.player.getZ());
-            double mx=ox+pixel[0]*scale,my=oy+pixel[1]*scale;
+            double rowFactor=OverlayGeoTransform.horizontalScaleFactor(cfg,pixel[1]/image.getHeight());
+            double mx=ox+pixel[0]*scale*rowFactor,my=oy+pixel[1]*scale;
             if(mx>=0&&mx<width&&my>=TOP&&my<bottom){int x=(int)Math.round(mx),y=(int)Math.round(my);ctx.fill(x-7,y-7,x+8,y+8,0xFFFFFFFF);ctx.fill(x-4,y-4,x+5,y+5,0xFFFF3030);}
         }
         ctx.disableScissor();ctx.fill(0,0,width,TOP,0xE6000000);
