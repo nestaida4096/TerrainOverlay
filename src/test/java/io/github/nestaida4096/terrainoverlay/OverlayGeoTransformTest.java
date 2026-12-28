@@ -1,0 +1,50 @@
+package io.github.nestaida4096.terrainoverlay;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class OverlayGeoTransformTest {
+    @Test void supportsIndependentEastWestAndNorthSouthDistances() {
+        OverlayConfig c=new OverlayConfig();
+        c.eastWestDistanceMeters=36_867.0;
+        c.northSouthDistanceMeters=12_345.0;
+        var p=OverlayGeoTransform.toWorld(c,4724,1000,4724,1000);
+        assertEquals(36_867.0,p.x(),1.0e-9);
+        assertEquals(12_345.0,p.z(),1.0e-9);
+    }
+
+    @Test void appliesLatitudeDependentEastWestGroundScale() {
+        OverlayConfig c=new OverlayConfig();
+        c.eastWestDistanceMeters=10_000.0;
+        c.northSouthDistanceMeters=10_000.0;
+        c.northLatitude=50.0;
+        c.southLatitude=30.0;
+        c.projection="EQUIRECTANGULAR";
+        var north=OverlayGeoTransform.toWorld(c,100,100,100,0);
+        var middle=OverlayGeoTransform.toWorld(c,100,100,100,50);
+        var south=OverlayGeoTransform.toWorld(c,100,100,100,100);
+        assertTrue(north.x()<middle.x());
+        assertTrue(south.x()>middle.x());
+        assertEquals(10_000.0,middle.x(),1.0e-6);
+    }
+
+    @Test void webMercatorAndEquirectangularProduceDifferentLatitudeRows() {
+        OverlayConfig c=new OverlayConfig();
+        c.northLatitude=60.0;c.southLatitude=0.0;
+        c.projection="WEB_MERCATOR";
+        double mercator=OverlayGeoTransform.latitudeAt(c,0.5);
+        c.projection="EQUIRECTANGULAR";
+        double equi=OverlayGeoTransform.latitudeAt(c,0.5);
+        assertNotEquals(mercator,equi,1.0e-3);
+        assertTrue(mercator<30.0);
+    }
+
+    @Test void rejectsIncompleteOrInvalidGeographicBounds() {
+        OverlayConfig c=new OverlayConfig();c.northLatitude=40.0;
+        assertThrows(IllegalArgumentException.class,c::validate);
+        c.northLatitude=86.0;c.southLatitude=35.0;
+        assertThrows(IllegalArgumentException.class,c::validate);
+        c.northLatitude=40.0;c.southLatitude=35.0;c.projection="UNKNOWN";
+        assertThrows(IllegalArgumentException.class,c::validate);
+    }
+}
