@@ -31,14 +31,25 @@ public final class TerrainOverlayHud {
             double dx=vl+VIEW_SIZE/2.0-p[0]*zoom*playerRowScale,dy=vt+VIEW_SIZE/2.0-p[1]*zoom;
             int dw=Math.max(1,(int)Math.round(image.getWidth()*zoom)),dh=Math.max(1,(int)Math.round(image.getHeight()*zoom));
             context.enableScissor(vl,vt,vl+VIEW_SIZE,vt+VIEW_SIZE);
-            int stripRows=2;
-            for(int py=0;py<image.getHeight();py+=stripRows){
-                int py2=Math.min(py+stripRows,image.getHeight());
-                double rowFactor=OverlayGeoTransform.horizontalScaleFactor(config,(py+py2)*0.5/image.getHeight());
-                int y0=(int)Math.floor(dy+py*zoom),y1=(int)Math.ceil(dy+py2*zoom)+1;
-                int rowWidth=Math.max(1,(int)Math.round(dw*rowFactor));
-                context.drawTexture(texture,(int)Math.round(dx),y0,rowWidth,Math.max(1,y1-y0),
-                        0,py,image.getWidth(),py2-py,image.getWidth(),image.getHeight());
+            boolean rowDependentScale = config.northLatitude != null && config.southLatitude != null
+                    && !"ARNIS_LOCAL".equals(config.projection);
+            if (!rowDependentScale) {
+                // The common path (including Arnis Local) needs exactly one texture draw call.
+                context.drawTexture(texture, (int)Math.round(dx), (int)Math.round(dy), dw, dh,
+                        0, 0, image.getWidth(), image.getHeight(), image.getWidth(), image.getHeight());
+            } else {
+                // Geographic correction is still supported, but batch many source rows per draw.
+                final int stripRows = 32;
+                for (int py = 0; py < image.getHeight(); py += stripRows) {
+                    int py2 = Math.min(py + stripRows, image.getHeight());
+                    double rowFactor = OverlayGeoTransform.horizontalScaleFactor(config,
+                            (py + py2) * 0.5 / image.getHeight());
+                    int y0 = (int)Math.floor(dy + py * zoom);
+                    int y1 = (int)Math.ceil(dy + py2 * zoom) + 1;
+                    int rowWidth = Math.max(1, (int)Math.round(dw * rowFactor));
+                    context.drawTexture(texture, (int)Math.round(dx), y0, rowWidth, Math.max(1, y1 - y0),
+                            0, py, image.getWidth(), py2 - py, image.getWidth(), image.getHeight());
+                }
             }
             context.disableScissor();int mx=vl+VIEW_SIZE/2,my=vt+VIEW_SIZE/2;
             context.fill(mx-5,my-5,mx+6,my+6,0xFFFFFFFF);context.fill(mx-3,my-3,mx+4,my+4,0xFFFF3030);
